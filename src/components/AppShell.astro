@@ -12,7 +12,7 @@ import { COMMUNITY, communityPath } from '../lib/community';
 import { OG_IMAGE, SITE_NAME, SITE_UPDATED, serialize } from '../lib/seo';
 import { flagSvg } from '../i18n/flags';
 import { localizedQuickGroups, shortcutText } from '../i18n/shortcuts';
-import { dictFor, languageLinks, localeByCode, localePath, splitLocalePath, toolText, type Alternate } from '../i18n';
+import { dictFor, isIndexed, languageLinks, localeByCode, localePath, splitLocalePath, toolText, type Alternate } from '../i18n';
 
 interface Props {
   title: string;
@@ -28,8 +28,8 @@ interface Props {
 }
 const { title, description, noindex: noindexProp = false, jsonLd = [], locale = 'en', alternates = [] } = Astro.props;
 const loc = localeByCode(locale);
-// A language a person has not read yet (status 'machine') stays out of search: no indexing, no hreflang, no sitemap entry.
-const unreviewed = loc.status !== 'reviewed';
+// A language a person has not read yet (status 'machine'), and English (UK), stay out of search: no indexing, no hreflang, no sitemap entry (isIndexed).
+const unreviewed = !isIndexed(loc);
 const noindex = noindexProp || unreviewed;
 const d = dictFor(locale);
 const isEn = locale === 'en';

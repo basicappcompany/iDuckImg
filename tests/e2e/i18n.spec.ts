@@ -48,19 +48,16 @@ test.describe('languages', () => {
     });
   }
 
-  test('English pages list the reviewed language versions for hreflang; unreviewed machine translations are noindex and unlisted', async ({ page }) => {
-    // Only reviewed languages (English US and UK) are indexed, so only they are in hreflang.
-    for (const [path, english] of [['/', '/'], ['/compress-image/', '/compress-image/'], ['/en-gb/', '/'], ['/en-gb/favicon-generator/', '/favicon-generator/']] as const) {
+  test('only English (US) pages are indexed; machine translations and English (UK) are noindex and carry no hreflang', async ({ page }) => {
+    // English (US) is the only indexed language (isIndexed), so no page lists hreflang links.
+    for (const path of ['/', '/compress-image/']) {
       await page.goto(path);
-      const tags = await hreflangs(page);
-      expect(tags.map(([code]) => code), path).toEqual(['en-US', 'en-GB', 'x-default']);
-      expect(tags.find(([code]) => code === 'x-default')![1], path).toBe(english);
-      expect(tags.find(([code]) => code === 'en-GB')![1], path).toBe(english === '/' ? '/en-gb/' : `/en-gb${english}`);
+      expect(await hreflangs(page), path).toEqual([]);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow,max-image-preview:large,max-snippet:-1');
       await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://iduckimg.com${path}`);
     }
-    for (const path of ['/es/', '/de/compress-image/', '/pt-br/favicon-generator/', '/hi/', '/bn/', '/id/']) {
+    for (const path of ['/en-gb/', '/en-gb/favicon-generator/', '/es/', '/de/compress-image/', '/pt-br/favicon-generator/', '/hi/', '/bn/', '/id/']) {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute('content', 'noindex,follow');
       await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute('href', `https://iduckimg.com${path}`);
@@ -260,9 +257,9 @@ test.describe('languages', () => {
     // An unreviewed machine translation stays out of search: noindex, and no hreflang.
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
     expect(await hreflangs(page)).toEqual([]);
-    // The English page lists only reviewed versions.
+    // The English page lists no other version: English (US) is the only indexed language.
     await page.goto('/heic-to-jpg/');
-    expect((await hreflangs(page)).map(([c]) => c)).toEqual(['en-US', 'en-GB', 'x-default']);
+    expect(await hreflangs(page)).toEqual([]);
     // The language menu keeps you on the same page.
     await page.locator('[data-lang-menu] summary').click();
     await expect(page.locator('[data-lang-menu] a[hreflang="tr"]')).toHaveAttribute('href', '/tr/heic-to-jpg/');

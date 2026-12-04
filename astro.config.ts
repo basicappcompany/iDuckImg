@@ -3,10 +3,10 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { NOINDEX_PATHS } from './src/lib/community';
-import { LOCALES } from './src/i18n/locales';
+import { LOCALES, isIndexed } from './src/i18n/locales';
 
-// Languages nobody has read yet are noindex, so they stay out of the sitemap too.
-const UNREVIEWED_PREFIXES = LOCALES.filter((l) => l.path && l.status !== 'reviewed').map((l) => `/${l.path}/`);
+// Languages that are not indexed (isIndexed: nobody has read them yet, or English (UK)) are noindex, so they stay out of the sitemap too.
+const UNREVIEWED_PREFIXES = LOCALES.filter((l) => l.path && !isIndexed(l)).map((l) => `/${l.path}/`);
 
 export default defineConfig({
   site: 'https://iduckimg.com',
@@ -44,7 +44,7 @@ export default defineConfig({
         !UNREVIEWED_PREFIXES.some((prefix) => new URL(page).pathname.startsWith(prefix)),
       i18n: {
         defaultLocale: 'en',
-        locales: Object.fromEntries(LOCALES.filter((l) => l.status === 'reviewed').map((l) => [l.path || 'en', l.hreflang])),
+        locales: Object.fromEntries(LOCALES.filter(isIndexed).map((l) => [l.path || 'en', l.hreflang])),
       },
     }),
   ],

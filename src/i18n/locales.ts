@@ -51,6 +51,14 @@ export const LOCALES: readonly LocaleInfo[] = [
   { code: 'tr', hreflang: 'tr', path: 'tr', name: 'Turkish', native: 'Türkçe', og: 'tr_TR', status: 'machine' },
 ];
 
+/**
+ * True when search engines may index the language's pages: a person has read it, and it is not a
+ * spelling variant of another language. English (UK) is the US text with British spelling, so Google
+ * treats its pages as duplicates of the US ones; since 5 Dec 2026 it is noindex like the machine
+ * translations (all iDuck sites lost their Google traffic after the November 2026 core update).
+ */
+export const isIndexed = (l: LocaleInfo): boolean => l.status === 'reviewed' && !l.variantOf;
+
 /** The languages that get their own pages: every one except English. */
 export const OTHER_LOCALES: readonly LocaleInfo[] = LOCALES.filter((l) => l.code !== DEFAULT_LOCALE && l.status !== 'planned');
 
