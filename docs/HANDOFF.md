@@ -17,6 +17,7 @@ Everything below is merged to `main` and live at https://iduckimg.com (PRs #20 t
 3. Run Lighthouse (mobile) on the home page and one landing page (status 5.12).
 
 ## Next, in this order
+0. Since 5 Dec 2026 only English (US) is offered to search engines: English (UK) joined the nine machine translations as noindex (PR #72), because Google stopped showing all iDuck sites after the November 2026 core update (no manual action). The owner resubmits the sitemap and checks Search Console (status item 7.7); re-measure in two to four weeks before more SEO work.
 1. DONE: command palette, text watermark, circle crop, split into grid, add text, pixel art, Quick tools in the sidebar, Ask the helper. Merge images, blur/hide and the logo watermark are done too. BMP/GIF/SVG/AVIF inputs are done too (see CLAUDE.md, Extra input formats). The exam landing pages are done too (`src/lib/exam-landing.ts`, built from the preset JSON). Four more tools are done (adjust colours, border, pixel/cm/inch converter, aspect ratio calculator). Colour picker, palette, Image to Base64 and the favicon generator are done too. Next: the plan's remaining `next` tools (compare images, ASCII art, GIF to frames, view EXIF, transparent background, signature maker, placeholder image, QR code make and read).
 2. (see 1)
 3. DONE: the exam preset picker takes a starting choice, and there is one landing page per exam document. More exams: see status item 2.25.
