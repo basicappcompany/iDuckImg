@@ -3,6 +3,7 @@ import { TOOLS, TOOL_GROUPS, toolPath } from '../../src/lib/tools';
 import { en } from '../../src/i18n/en';
 import {
   LOCALES,
+  isIndexed,
   LOCALE_DATA,
   OTHER_LOCALES,
   alternatesFor,
@@ -331,15 +332,19 @@ describe('lookups', () => {
     for (const p of ['/privacy/', '/about/']) expect(hasTranslations(p), p).toBe(false);
   });
 
-  it('lists only reviewed language versions of a translated page for hreflang', () => {
-    // Machine-translated languages nobody has read are noindex, so hreflang must not point at them.
-    const reviewed = LOCALES.filter((l) => l.status === 'reviewed');
+  it('indexes English (US) only: machine translations and the English (UK) spelling variant are not indexed', () => {
+    expect(LOCALES.filter(isIndexed).map((l) => l.code)).toEqual(['en']);
+    for (const l of LOCALES) if (isIndexed(l)) expect(l.status, l.code).toBe('reviewed');
+    expect(isIndexed(LOCALES.find((l) => l.code === 'en-GB')!)).toBe(false);
+  });
+
+  it('lists hreflang only between indexed languages, so a single indexed language lists none', () => {
+    // Languages that are not indexed are noindex, so hreflang must not point at them.
+    const indexed = LOCALES.filter(isIndexed);
     const alts = alternatesFor('/compress-image/');
-    expect(alts.map((a) => a.locale.code)).toEqual(reviewed.map((l) => l.code));
-    expect(alts[0]!.href).toBe('https://iduckimg.com/compress-image/');
-    expect(alts[0]!.hreflang).toBe('en-US');
-    expect(alternatesFor('/')[1]!.href).toBe('https://iduckimg.com/en-gb/');
-    expect(alts.some((a) => a.locale.status === 'machine')).toBe(false);
+    if (indexed.length < 2) expect(alts).toEqual([]);
+    else expect(alts.map((a) => a.locale.code)).toEqual(indexed.map((l) => l.code));
+    expect(alts.some((a) => !isIndexed(a.locale))).toBe(false);
     expect(alternatesFor('/privacy/')).toEqual([]);
   });
 

@@ -4,7 +4,7 @@ import { LANDING_PAGES, isTranslatable, landingPath } from '../lib/landing';
 import { GUIDES, guidePath } from '../lib/guides';
 import { ukDeep } from './uk';
 import { en } from './en';
-import { LOCALES, localePath, type LocaleInfo } from './locales';
+import { LOCALES, isIndexed, localePath, type LocaleInfo } from './locales';
 import type { Dict, LocaleData, ToolText } from './types';
 import { bn } from './bn';
 import { de } from './de';
@@ -16,7 +16,7 @@ import { ptBR } from './pt-br';
 import { ru } from './ru';
 import { tr } from './tr';
 
-export { DEFAULT_LOCALE, LOCALES, OTHER_LOCALES, localeByCode, localeByPath, localePath, splitLocalePath, type LocaleInfo } from './locales';
+export { DEFAULT_LOCALE, LOCALES, OTHER_LOCALES, localeByCode, localeByPath, localePath, isIndexed, splitLocalePath, type LocaleInfo } from './locales';
 export type { Dict, LocaleData, ToolText } from './types';
 
 /** Every translated language's text, by locale code. English is built from the tool list itself. */
@@ -70,10 +70,12 @@ export function hasTranslations(englishPath: string): boolean {
 
 /** Every language version of an English path, as absolute URLs, or nothing when it has none. */
 export function alternatesFor(englishPath: string): Alternate[] {
-  if (!hasTranslations(englishPath)) return [];
-  // Only reviewed languages are indexed, so only they are listed in hreflang. A machine-translated
-  // language that nobody has read is noindex (see AppShell) and must not be pointed at.
-  return LOCALES.filter((l) => l.status === 'reviewed').map((locale) => ({
+  // Only indexed languages (isIndexed) are listed in hreflang. A machine-translated language that
+  // nobody has read, and English (UK), are noindex (see AppShell) and must not be pointed at.
+  // With a single indexed language there is nothing to point at, so the page lists none.
+  const indexed = LOCALES.filter(isIndexed);
+  if (!hasTranslations(englishPath) || indexed.length < 2) return [];
+  return indexed.map((locale) => ({
     hreflang: locale.hreflang,
     href: `${SITE_URL}${localePath(locale.code, englishPath)}`,
     locale,
