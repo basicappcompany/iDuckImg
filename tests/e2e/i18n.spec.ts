@@ -320,10 +320,9 @@ test.describe('languages', () => {
     await expect(page.locator('article details')).toHaveCount(3);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
     expect(await hreflangs(page)).toEqual([]);
+    // English (US) is the only indexed language, so the English guide lists no hreflang either.
     await page.goto('/guides/how-to-compress-an-image/');
-    const tags = await hreflangs(page);
-    expect(tags.map(([c]) => c)).toEqual(['en-US', 'en-GB', 'x-default']);
-    expect(tags.find(([c]) => c === 'en-GB')![1]).toBe('/en-gb/guides/how-to-compress-an-image/');
+    expect(await hreflangs(page)).toEqual([]);
     await page.goto('/de/guides/how-to-compress-an-image/');
     await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -347,12 +346,11 @@ test.describe('languages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('colors');
   });
 
-  test('the sitemap lists English (US and UK) with alternates and leaves out unreviewed machine translations', async ({ request }) => {
+  test('the sitemap lists English (US) only: no English (UK), no machine translations, no language links', async ({ request }) => {
     const xml = await (await request.get('/sitemap-0.xml')).text();
-    expect(xml).toContain('<loc>https://iduckimg.com/en-gb/compress-image/</loc>');
-    expect(xml).toMatch(/xhtml:link rel="alternate" hreflang="en-GB" href="https:\/\/iduckimg\.com\/en-gb\/compress-image\/"/);
-    for (const path of ['hi', 'bn', 'pt-br', 'id', 'ru', 'de', 'es', 'fr', 'tr']) expect(xml, path).not.toContain(`https://iduckimg.com/${path}/`);
-    expect(xml).not.toContain('hreflang="tr"');
+    expect(xml).toContain('<loc>https://iduckimg.com/compress-image/</loc>');
+    for (const path of ['en-gb', 'hi', 'bn', 'pt-br', 'id', 'ru', 'de', 'es', 'fr', 'tr']) expect(xml, path).not.toContain(`https://iduckimg.com/${path}/`);
+    expect(xml).not.toContain('hreflang=');
   });
 
   test('llms.txt lists the reviewed languages and says the machine translations are not indexed yet', async ({ request }) => {
