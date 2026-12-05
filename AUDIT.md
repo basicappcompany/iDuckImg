@@ -137,3 +137,8 @@ Passport photo maker with print sheet, bulk resize, background remover, OCR, ups
 - PRs merged: #54 (security headers and CSP), #55 (Part B), #56 (Part C). All deployed to iduckimg.com.
 - Live checks after the last deploy: compress, resize, remove EXIF, the exam photo resizer and the landing and size pages pass in a real browser against https://iduckimg.com. **HEIC to JPG was not tested** (no HEIC file on the build machine); the HEIC code path is unchanged, but the new CSP has not been seen decoding a real HEIC file, so please convert one iPhone photo.
 - Security grades: securityheaders.com A+ (was D), Mozilla Observatory A+ 130 (was D 35).
+
+## 5 December 2026: secret scan and commit identity
+
+- **Already fine:** every commit on every branch was scanned for API keys, tokens, private keys and secret files (`.env`, `.pem`, key stores, launcher scripts). Nothing found.
+- **Fixed:** commits now use `basicappcompany` with the GitHub noreply address (repo-local git config) instead of the machine-wide identity. No commit carries a work identity; 1 commit of 11 Nov 2026 on `main` carries the company mailbox as its author; it stays unless the history is rewritten.
